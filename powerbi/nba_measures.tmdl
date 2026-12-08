@@ -1,0 +1,285 @@
+createOrReplace
+
+	ref table _measures
+
+		/// Sum of points scored.
+		measure 'Total Points' = SUM(fact_player_box_score[points])
+			formatString: #,0
+			displayFolder: 01 Volume
+
+		/// Sum of total rebounds (offensive + defensive).
+		measure 'Total Rebounds' = SUM(fact_player_box_score[total_rebounds])
+			formatString: #,0
+			displayFolder: 01 Volume
+
+		/// Sum of assists.
+		measure 'Total Assists' = SUM(fact_player_box_score[assists])
+			formatString: #,0
+			displayFolder: 01 Volume
+
+		/// Sum of steals. Tracked from the 1973-74 season; earlier seasons are blank.
+		measure 'Total Steals' = SUM(fact_player_box_score[steals])
+			formatString: #,0
+			displayFolder: 01 Volume
+
+		/// Sum of blocks. Tracked from the 1973-74 season; earlier seasons are blank.
+		measure 'Total Blocks' = SUM(fact_player_box_score[blocks])
+			formatString: #,0
+			displayFolder: 01 Volume
+
+		/// Sum of turnovers. Tracked from the 1977-78 season; earlier seasons are blank.
+		measure 'Total Turnovers' = SUM(fact_player_box_score[turnovers])
+			formatString: #,0
+			displayFolder: 01 Volume
+
+		/// Sum of minutes played.
+		measure 'Total Minutes' = SUM(fact_player_box_score[played_minutes])
+			formatString: #,0
+			displayFolder: 01 Volume
+
+		/// Distinct games in the current filter context (a player's games, a team's games, or all games).
+		measure 'Games Played' = DISTINCTCOUNT(fact_player_box_score[game_key])
+			formatString: #,0
+			displayFolder: 02 Participation
+
+		/// Number of player-game rows (one row per player per game played).
+		measure 'Player Appearances' = COUNTROWS(fact_player_box_score)
+			formatString: #,0
+			displayFolder: 02 Participation
+
+		/// Player-game rows where the player started. Use in a player context.
+		measure 'Games Started' = CALCULATE(COUNTROWS(fact_player_box_score), fact_player_box_score[is_starter] = TRUE())
+			formatString: #,0
+			displayFolder: 02 Participation
+
+		/// Total points divided by distinct games played.
+		measure 'Points per Game' = DIVIDE([Total Points], [Games Played])
+			formatString: #,0.0
+			displayFolder: 03 Per Game
+
+		/// Total rebounds divided by distinct games played.
+		measure 'Rebounds per Game' = DIVIDE([Total Rebounds], [Games Played])
+			formatString: #,0.0
+			displayFolder: 03 Per Game
+
+		/// Total assists divided by distinct games played.
+		measure 'Assists per Game' = DIVIDE([Total Assists], [Games Played])
+			formatString: #,0.0
+			displayFolder: 03 Per Game
+
+		/// Total minutes divided by distinct games played.
+		measure 'Minutes per Game' = DIVIDE([Total Minutes], [Games Played])
+			formatString: #,0.0
+			displayFolder: 03 Per Game
+
+		/// Steals per game, counting only games from seasons where steals were tracked (1973 onward).
+		measure 'Steals per Game' =
+				VAR _games =
+					CALCULATE([Games Played], KEEPFILTERS(fact_player_box_score[season] >= 1973))
+				RETURN
+					DIVIDE([Total Steals], _games)
+			formatString: #,0.0
+			displayFolder: 03 Per Game
+
+		/// Blocks per game, counting only games from seasons where blocks were tracked (1973 onward).
+		measure 'Blocks per Game' =
+				VAR _games =
+					CALCULATE([Games Played], KEEPFILTERS(fact_player_box_score[season] >= 1973))
+				RETURN
+					DIVIDE([Total Blocks], _games)
+			formatString: #,0.0
+			displayFolder: 03 Per Game
+
+		/// Turnovers per game, counting only games from seasons where turnovers were tracked (1977 onward).
+		measure 'Turnovers per Game' =
+				VAR _games =
+					CALCULATE([Games Played], KEEPFILTERS(fact_player_box_score[season] >= 1977))
+				RETURN
+					DIVIDE([Total Turnovers], _games)
+			formatString: #,0.0
+			displayFolder: 03 Per Game
+
+		/// Field goal percentage: made / attempted.
+		measure 'FG %' = DIVIDE(SUM(fact_player_box_score[field_goals_made]), SUM(fact_player_box_score[field_goals_attempted]))
+			formatString: 0.0%
+			displayFolder: 04 Shooting
+
+		/// Three-point percentage: made / attempted.
+		measure '3P %' = DIVIDE(SUM(fact_player_box_score[three_points_made]), SUM(fact_player_box_score[three_points_attempted]))
+			formatString: 0.0%
+			displayFolder: 04 Shooting
+
+		/// Free throw percentage: made / attempted.
+		measure 'FT %' = DIVIDE(SUM(fact_player_box_score[free_throws_made]), SUM(fact_player_box_score[free_throws_attempted]))
+			formatString: 0.0%
+			displayFolder: 04 Shooting
+
+		/// Effective field goal %: (FGM + 0.5 x 3PM) / FGA. Credits the extra value of three-pointers.
+		measure 'eFG %' =
+				DIVIDE(
+					SUM(fact_player_box_score[field_goals_made]) + 0.5 * SUM(fact_player_box_score[three_points_made]),
+					SUM(fact_player_box_score[field_goals_attempted])
+				)
+			formatString: 0.0%
+			displayFolder: 04 Shooting
+
+		/// True shooting %: points / (2 x (FGA + 0.44 x FTA)). Combines 2s, 3s and free throws.
+		measure 'TS %' =
+				DIVIDE(
+					[Total Points],
+					2 * (SUM(fact_player_box_score[field_goals_attempted]) + 0.44 * SUM(fact_player_box_score[free_throws_attempted]))
+				)
+			formatString: 0.0%
+			displayFolder: 04 Shooting
+
+		/// Share of field goal attempts that are three-pointers.
+		measure '3-Point Attempt Rate' = DIVIDE(SUM(fact_player_box_score[three_points_attempted]), SUM(fact_player_box_score[field_goals_attempted]))
+			formatString: 0.0%
+			displayFolder: 04 Shooting
+
+		/// Free throw attempts per field goal attempt.
+		measure 'Free Throw Rate' = DIVIDE(SUM(fact_player_box_score[free_throws_attempted]), SUM(fact_player_box_score[field_goals_attempted]))
+			formatString: 0.000
+			displayFolder: 04 Shooting
+
+		/// Assists divided by turnovers (ball-handling quality).
+		measure 'Assist to Turnover Ratio' = DIVIDE([Total Assists], [Total Turnovers])
+			formatString: 0.00
+			displayFolder: 05 Advanced
+
+		/// Points scaled to 36 minutes played; compares starters and bench players fairly.
+		measure 'Points per 36 Minutes' = DIVIDE([Total Points], [Total Minutes]) * 36
+			formatString: #,0.0
+			displayFolder: 05 Advanced
+
+		/// Simple efficiency: (PTS + REB + AST + STL + BLK - missed FG - missed FT - TOV) per game. Seasons before 1977 miss some inputs.
+		measure 'Efficiency per Game' =
+				VAR _eff =
+					SUM(fact_player_box_score[points]) + SUM(fact_player_box_score[total_rebounds]) + SUM(fact_player_box_score[assists]) + SUM(fact_player_box_score[steals]) + SUM(fact_player_box_score[blocks])
+					- (SUM(fact_player_box_score[field_goals_attempted]) - SUM(fact_player_box_score[field_goals_made]))
+					- (SUM(fact_player_box_score[free_throws_attempted]) - SUM(fact_player_box_score[free_throws_made]))
+					- SUM(fact_player_box_score[turnovers])
+				RETURN
+					DIVIDE(_eff, [Games Played])
+			formatString: #,0.0
+			displayFolder: 05 Advanced
+
+		/// Average plus/minus per game, counting only seasons where it was tracked (1996 onward).
+		measure 'Plus Minus per Game' =
+				VAR _games =
+					CALCULATE([Games Played], KEEPFILTERS(fact_player_box_score[season] >= 1996))
+				RETURN
+					DIVIDE(SUM(fact_player_box_score[plus_minus_points]), _games)
+			formatString: #,0.0
+			displayFolder: 05 Advanced
+
+		/// Player-games with 10+ in at least two of: points, rebounds, assists, steals, blocks.
+		measure 'Double-Doubles' =
+				COUNTROWS(
+					FILTER(
+						fact_player_box_score,
+						IF(fact_player_box_score[points] >= 10, 1, 0)
+							+ IF(fact_player_box_score[total_rebounds] >= 10, 1, 0)
+							+ IF(fact_player_box_score[assists] >= 10, 1, 0)
+							+ IF(fact_player_box_score[steals] >= 10, 1, 0)
+							+ IF(fact_player_box_score[blocks] >= 10, 1, 0) >= 2
+					)
+				)
+			formatString: #,0
+			displayFolder: 05 Advanced
+
+		/// Player-games with 10+ in at least three of: points, rebounds, assists, steals, blocks.
+		measure 'Triple-Doubles' =
+				COUNTROWS(
+					FILTER(
+						fact_player_box_score,
+						IF(fact_player_box_score[points] >= 10, 1, 0)
+							+ IF(fact_player_box_score[total_rebounds] >= 10, 1, 0)
+							+ IF(fact_player_box_score[assists] >= 10, 1, 0)
+							+ IF(fact_player_box_score[steals] >= 10, 1, 0)
+							+ IF(fact_player_box_score[blocks] >= 10, 1, 0) >= 3
+					)
+				)
+			formatString: #,0
+			displayFolder: 05 Advanced
+
+		/// Distinct games won by the team(s) in the current filter context.
+		measure 'Wins' = CALCULATE(DISTINCTCOUNT(fact_player_box_score[game_key]), fact_player_box_score[win] = 1)
+			formatString: #,0
+			displayFolder: 06 Team Results
+
+		/// Distinct games lost by the team(s) in the current filter context.
+		measure 'Losses' = CALCULATE(DISTINCTCOUNT(fact_player_box_score[game_key]), fact_player_box_score[win] = 0)
+			formatString: #,0
+			displayFolder: 06 Team Results
+
+		/// Wins divided by games played.
+		measure 'Win %' = DIVIDE([Wins], [Games Played])
+			formatString: 0.0%
+			displayFolder: 06 Team Results
+
+		/// Win percentage in home games.
+		measure 'Home Win %' =
+				DIVIDE(
+					CALCULATE([Wins], fact_player_box_score[home] = 1),
+					CALCULATE([Games Played], fact_player_box_score[home] = 1)
+				)
+			formatString: 0.0%
+			displayFolder: 06 Team Results
+
+		/// Win percentage in away games.
+		measure 'Away Win %' =
+				DIVIDE(
+					CALCULATE([Wins], fact_player_box_score[home] = 0),
+					CALCULATE([Games Played], fact_player_box_score[home] = 0)
+				)
+			formatString: 0.0%
+			displayFolder: 06 Team Results
+
+		/// Total points in the previous NBA season (ignores other dim_date filters). Blank unless exactly one season is selected.
+		measure 'Points Prior Season' =
+				IF(
+					HASONEVALUE(dim_date[season_start]),
+					VAR _prevSeason = MAX(dim_date[season_start]) - 1
+					RETURN
+						CALCULATE(
+							[Total Points],
+							REMOVEFILTERS(dim_date),
+							dim_date[season_start] = _prevSeason
+						)
+				)
+			formatString: #,0
+			displayFolder: 07 Time Intelligence
+
+		/// Change in total points versus the previous NBA season.
+		measure 'Points Growth vs Prior Season %' =
+				VAR _prev = [Points Prior Season]
+				RETURN
+					DIVIDE([Total Points] - _prev, _prev)
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 07 Time Intelligence
+
+		/// Average recorded attendance per game (missing attendance is ignored). Filter with dim_game columns.
+		measure 'Avg Attendance' = AVERAGE(dim_game[attendance])
+			formatString: #,0
+			displayFolder: 08 Games and League
+
+		/// Share of decided games won by the home team (home-court advantage). Filter with dim_game columns.
+		measure 'League Home Win %' =
+				VAR _decided =
+					FILTER(dim_game, NOT ISBLANK(dim_game[winner_team_id]))
+				VAR _homeWins =
+					COUNTROWS(FILTER(_decided, dim_game[winner_team_id] = dim_game[home_team_id]))
+				RETURN
+					DIVIDE(_homeWins, COUNTROWS(_decided))
+			formatString: 0.0%
+			displayFolder: 08 Games and League
+
+		/// Share of box-score rows carrying a data-quality flag (dq_flag not blank).
+		measure 'DQ Flagged %' =
+				DIVIDE(
+					COUNTROWS(FILTER(fact_player_box_score, NOT ISBLANK(fact_player_box_score[dq_flag]))),
+					COUNTROWS(fact_player_box_score)
+				)
+			formatString: 0.00%
+			displayFolder: 09 Data Quality
