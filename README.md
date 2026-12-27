@@ -4,8 +4,6 @@ An end-to-end data engineering project that turns raw NBA box-score history into
 
 The project started as a local pandas pipeline and was migrated to a medallion lakehouse: every cleaning rule was ported to PySpark, validated, and orchestrated as a Databricks Job.
 
-<!-- Replace with a real screenshot: ![Dashboard](docs/images/dashboard_overview.png) -->
-
 ---
 
 ## Architecture
@@ -70,22 +68,20 @@ Early NBA seasons have gaps, so the pipeline avoids inventing data:
 3. **Player Performance**: leaderboards and a single-player view
 4. **Data Quality & Lineage**: flag rates and the pipeline behind the report
 
-<!-- Add screenshots to docs/images and link them here -->
-
 ## How to run
 
-1. **Get the data.** Download the NBA CSV files (`PlayerStatistics.csv`, `Players.csv`, `Games_filled.csv`, `TeamHistories.csv`) from [data source link]. They are not stored in this repo (the largest file is about 380 MB).
+1. **Get the data.** `Players.csv`, `Games_filled.csv` and `TeamHistories.csv` are in [`data/`](data/). `PlayerStatistics.csv` (about 380 MB) is not stored in this repo and must be downloaded separately.
 2. **Create a Databricks workspace.** [Databricks Free Edition](https://www.databricks.com/learn/free-edition) is enough.
 3. **Import the notebooks.** Clone this repo into a Databricks Git folder, or import the files in `notebooks/`.
-4. **Upload the raw files** to the Volume `/Volumes/workspace/nba/raw/` (created by the first notebook; adjust `CATALOG` and `SCHEMA` at the top of each notebook if you use other names).
+4. **Upload the raw files** to the Volume `/Volumes/workspace/nba_statistics/raw/` (created by the first notebook; adjust `CATALOG` and `SCHEMA` at the top of each notebook if you use other names).
 5. **Run the notebooks in order**, or create a Job with these dependencies:
 
    ```
-   01_bronze
-        └── 02_silver_teams_history
-                 ├── 03_silver_players ──┐
-                 └── 04_silver_games ────┴── 05_silver_player_statistics
-                                                      └── 06_gold_star_schema
+   01_Bronze
+        └── 02_Silver_Teams_History
+                 ├── 03_Silver_Players ──┐
+                 └── 04_Silver_Games ────┴── 05_Silver_Player_Statistics
+                                                      └── 06_Gold_Star_Schema
    ```
 6. **Connect Power BI** to a Databricks SQL warehouse (Get Data > Databricks), import the gold tables, relate the fact table to each dimension on its `_key` column, and mark `dim_date` as the date table.
 7. **Add the measures:** open TMDL View in Power BI Desktop, paste `powerbi/nba_measures.tmdl` and click Apply.
@@ -96,12 +92,12 @@ Early NBA seasons have gaps, so the pipeline avoids inventing data:
 nba-databricks-lakehouse/
 ├── README.md
 ├── notebooks/                      # Databricks notebooks (source format)
-│   ├── 01_bronze.py
-│   ├── 02_silver_teams_history.py
-│   ├── 03_silver_players.py
-│   ├── 04_silver_games.py
-│   ├── 05_silver_player_statistics.py
-│   └── 06_gold_star_schema.py
+│   ├── 01_Bronze.py
+│   ├── 02_Silver_Teams_History.py
+│   ├── 03_Silver_Players.py
+│   ├── 04_Silver_Games.py
+│   ├── 05_Silver_Player_Statistics.py
+│   └── 06_Gold_Star_Schema.py
 ├── powerbi/
 │   └── nba_measures.tmdl           # 40 DAX measures, TMDL View script
 ├── legacy_pandas/                  # original local pipeline, kept for reference
@@ -110,12 +106,9 @@ nba-databricks-lakehouse/
 │   ├── cleaning_teams_history.py
 │   ├── cleaning_player_statistics.py
 │   ├── build_star_schema.py
-│   ├── fill_attendance.py
-│   └── run_all.py
-├── docs/
-│   └── images/                     # architecture, dashboard and Job-run screenshots
+│   └── fill_attendance.py
 ├── data/
-│   └── README.md                   # where to download the raw files (data is git-ignored)
+│   └── README.md                   # what each data file is
 └── .gitignore
 ```
 

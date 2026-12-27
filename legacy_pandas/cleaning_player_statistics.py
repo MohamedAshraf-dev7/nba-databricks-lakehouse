@@ -5,11 +5,12 @@ import pandas as pd
 
 
 RAW_DATA_DIR = os.environ.get(
-    "NBA_RAW_DATA_DIR", r"C:\Users\user\Downloads\My Projects\nba-statistics\row_data\\"
+    "NBA_RAW_DATA_DIR", "data/"
 )
 PROCESSED_DATA_DIR = os.environ.get(
-    "NBA_PROCESSED_DATA_DIR", r"C:\Users\user\Downloads\My Projects\nba-statistics\proccessed\\"
+    "NBA_PROCESSED_DATA_DIR", "data/processed/"
 )
+os.makedirs(PROCESSED_DATA_DIR, exist_ok=True)
 
 
 EXCLUDED_CITIES = [

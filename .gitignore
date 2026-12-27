@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+data/PlayerStatistics.csv
+data/processed/
+data/gold/

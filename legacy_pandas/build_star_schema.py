@@ -2,10 +2,10 @@ import os
 import pandas as pd
 
 PROCESSED_DATA_DIR = os.environ.get(
-    "NBA_PROCESSED_DATA_DIR", r"C:\Users\user\Downloads\My Projects\nba-statistics\proccessed\\"
+    "NBA_PROCESSED_DATA_DIR", "data/processed/"
 )
 GOLD_DATA_DIR = os.environ.get(
-    "NBA_GOLD_DATA_DIR", r"C:\Users\user\Downloads\My Projects\nba-statistics\gold\\"
+    "NBA_GOLD_DATA_DIR", "data/gold/"
 )
 
 def load_cleaned():
