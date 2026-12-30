@@ -61,12 +61,27 @@ Early NBA seasons have gaps, so the pipeline avoids inventing data:
 | Games and League | Avg Attendance, League Home Win % |
 | Data Quality | DQ Flagged % |
 
-**Dashboard pages (4):**
+**Dashboard:** [`nba_analysis_dashboard.pbix`](powerbi/nba_analysis_dashboard.pbix) covers 2000-01 to 2024-25, with a home page and four analysis pages.
 
-1. **League Overview**: league-wide totals and how the game changed over the seasons
-2. **Team Performance**: records, home vs away, scoring by team
-3. **Player Performance**: leaderboards and a single-player view
-4. **Data Quality & Lineage**: flag rates and the pipeline behind the report
+### Home
+
+![Home page](docs/images/Home.png)
+
+### League trends: how the game has changed
+
+![League trends page](docs/images/League.png)
+
+### Team success: who wins most games
+
+![Team success page](docs/images/Team.png)
+
+### Star players: who leads the league
+
+![Star players page](docs/images/Player.png)
+
+### Shooting and efficiency: who scores smartest
+
+![Shooting and efficiency page](docs/images/Shooting.png)
 
 ## How to run
 
