@@ -48,7 +48,7 @@ Early NBA seasons have gaps, so the pipeline avoids inventing data:
 
 ## Power BI
 
-**Semantic model:** star schema with `fact_player_box_score` at the centre, plus a `_measures` table holding 40 DAX measures deployed with a [TMDL script](powerbi/nba_measures.tmdl).
+**Semantic model:** star schema with `fact_player_box_score` at the centre, plus a `_measures` table holding 40 DAX measures deployed with a [TMDL script](dashboard/nba_measures.tmdl).
 
 | Folder | Examples |
 |---|---|
@@ -61,27 +61,27 @@ Early NBA seasons have gaps, so the pipeline avoids inventing data:
 | Games and League | Avg Attendance, League Home Win % |
 | Data Quality | DQ Flagged % |
 
-**Dashboard:** [`nba_analysis_dashboard.pbix`](powerbi/nba_analysis_dashboard.pbix) covers 2000-01 to 2024-25, with a home page and four analysis pages.
+**Dashboard:** [`nba_analysis_dashboard.pbix`](dashboard/nba_analysis_dashboard.pbix) covers 2000-01 to 2024-25, with a home page and four analysis pages.
 
 ### Home
 
-![Home page](docs/images/Home.png)
+![Home page](docs/images/dashboard_01_home.png)
 
 ### League trends: how the game has changed
 
-![League trends page](docs/images/League.png)
+![League trends page](docs/images/dashboard_02_league.png)
 
 ### Team success: who wins most games
 
-![Team success page](docs/images/Team.png)
+![Team success page](docs/images/dashboard_03_team.png)
 
 ### Star players: who leads the league
 
-![Star players page](docs/images/Player.png)
+![Star players page](docs/images/dashboard_04_player.png)
 
 ### Shooting and efficiency: who scores smartest
 
-![Shooting and efficiency page](docs/images/Shooting.png)
+![Shooting and efficiency page](docs/images/dashboard_05_shooting.png)
 
 ## How to run
 
@@ -99,32 +99,16 @@ Early NBA seasons have gaps, so the pipeline avoids inventing data:
                                                       └── 06_Gold_Star_Schema
    ```
 6. **Connect Power BI** to a Databricks SQL warehouse (Get Data > Databricks), import the gold tables, relate the fact table to each dimension on its `_key` column, and mark `dim_date` as the date table.
-7. **Add the measures:** open TMDL View in Power BI Desktop, paste `powerbi/nba_measures.tmdl` and click Apply.
+7. **Add the measures:** open TMDL View in Power BI Desktop, paste `dashboard/nba_measures.tmdl` and click Apply.
 
 ## Repository structure
 
 ```
-nba-databricks-lakehouse/
-├── README.md
-├── notebooks/                      # Databricks notebooks (source format)
-│   ├── 01_Bronze.py
-│   ├── 02_Silver_Teams_History.py
-│   ├── 03_Silver_Players.py
-│   ├── 04_Silver_Games.py
-│   ├── 05_Silver_Player_Statistics.py
-│   └── 06_Gold_Star_Schema.py
-├── powerbi/
-│   └── nba_measures.tmdl           # 40 DAX measures, TMDL View script
-├── legacy_pandas/                  # original local pipeline, kept for reference
-│   ├── cleaning_players.py
-│   ├── cleaning_games.py
-│   ├── cleaning_teams_history.py
-│   ├── cleaning_player_statistics.py
-│   ├── build_star_schema.py
-│   └── fill_attendance.py
-├── data/
-│   └── README.md                   # what each data file is
-└── .gitignore
+data/                     # source files
+notebooks/                # Databricks notebooks
+legacy_pandas/            # original pandas pipeline
+dashboard/                # Power BI report and DAX measures
+docs/                     # images
 ```
 
 ## Tech stack
